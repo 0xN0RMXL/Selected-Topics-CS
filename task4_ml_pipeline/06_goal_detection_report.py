@@ -38,12 +38,19 @@ def main() -> None:
 
     leaderboard = cls.get("leaderboard", [])
     by_name = {row["name"]: row for row in leaderboard}
-    rf = by_name.get("Random Forest", {})
     dt = by_name.get("Decision Tree", {})
     knn_row = next((r for r in leaderboard if r["name"].startswith("KNN")), {})
-    lr = by_name.get("Logistic Regression", {})
 
     best_k = cls.get("best_knn_k", "?")
+
+    # Pick the actual best classifier from the leaderboard. The leaderboard is
+    # sorted by F1 descending in 04_classification_models.py, so leaderboard[0]
+    # is always the winner. Falls back to an empty dict if the leaderboard is
+    # missing entirely.
+    best_clf = leaderboard[0] if leaderboard else {}
+    best_clf_name = best_clf.get("name", "?")
+    best_clf_f1 = best_clf.get("f1", float("nan"))
+    best_clf_auc = best_clf.get("roc_auc", float("nan"))
 
     rows = [
         ("Regression / Prediction (predict numeric G3)",
@@ -53,7 +60,7 @@ def main() -> None:
         ("Classification (pass/fail from G3 ≥ 10)",
          "Yes",
          "Derived binary label is balanced and clinically useful",
-         f"Random Forest (F1={fmt(rf.get('f1', float('nan')))})"),
+         f"{best_clf_name} (F1={fmt(best_clf_f1)})"),
         ("Decision Tree",
          "Yes / partial",
          "Explainable, handles mixed feature types, max_depth=5 keeps it readable",
@@ -107,8 +114,10 @@ def main() -> None:
         "The Student Performance dataset supports **both regression and classification** goals. "
         "If the question is *what numeric grade will the student score?*, use the polynomial "
         f"regression of degree **{best_deg}** (test R² = {fmt(best_r2)}). If the question is "
-        "*will the student pass?*, use the **Random Forest** classifier "
-        f"(F1 = {fmt(rf.get('f1', float('nan')))}, ROC-AUC = {fmt(rf.get('roc_auc', float('nan')))}). "
+        f"*will the student pass?*, use the **{best_clf_name}** classifier "
+        f"(F1 = {fmt(best_clf_f1)}, ROC-AUC = {fmt(best_clf_auc)}) — "
+        "this is the leaderboard winner across this run; the report picks it dynamically so the "
+        "recommendation tracks whichever model actually wins on your machine. "
         "The **Decision Tree** is the right choice when explainability matters more than peak accuracy. "
         "**KNN** (k = "
         f"{best_k}) is competitive on this small dataset once features are standardised, "
