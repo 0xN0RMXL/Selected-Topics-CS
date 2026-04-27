@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.DS_Store
+.idea/
+.vscode/
+*.egg-info/
+
+# Generated data — recreate via `python tools/make_sample_data.py`.
+data/students_grades.csv
+data/students_grades.txt
+data/students_grades.xlsx
+data/students_grades.db
+data/student_performance.csv
+data/student_performance_clean.csv
+
+# Re-runnable metrics blob (the plots + final report ARE committed).
+outputs/metrics.json
